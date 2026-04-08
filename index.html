@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>South Media | Proposta Programática – Super Muffato Selos</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --purple-dark: #4B0082;
+      --purple-mid: #6A0DAD;
+      --purple-light: #9B30FF;
+      --orange: #FF4500;
+      --orange-light: #FF6B35;
+      --gradient: linear-gradient(135deg, #4B0082 0%, #6A0DAD 50%, #FF4500 100%);
+      --gradient-soft: linear-gradient(135deg, #1a0033 0%, #2d0060 60%, #5a0000 100%);
+      --bg-dark: #0d0018;
+      --bg-card: #1a0033;
+      --bg-card2: #200040;
+      --text-light: #f0e6ff;
+      --text-muted: #b89fd4;
+      --border: rgba(155, 48, 255, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--purple-mid); border-radius: 3px; }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(13, 0, 24, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo { height: 40px; }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none; font-size: 0.85rem;
+      font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--orange); }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      background: var(--gradient-soft);
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 100px 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 20% 50%, rgba(255,69,0,0.15) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(106,13,173,0.3) 0%, transparent 60%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 900px; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,69,0,0.15);
+      border: 1px solid rgba(255,69,0,0.4);
+      color: var(--orange-light);
+      padding: 0.35rem 1rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+    }
+    .hero-meta {
+      display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+    }
+    .hero-meta-item {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.25rem;
+    }
+    .hero-meta-item span:first-child {
+      font-size: 1.8rem; font-weight: 800;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-meta-item span:last-child {
+      font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .dots-decoration {
+      position: absolute; right: 5%; top: 15%;
+      width: 200px; height: 200px;
+      opacity: 0.15;
+    }
+
+    /* ===== SECTIONS ===== */
+    section { padding: 5rem 2rem; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--orange);
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 800; margin-bottom: 1rem;
+      color: var(--text-light);
+    }
+    .section-desc {
+      color: var(--text-muted); max-width: 700px; margin-bottom: 3rem;
+      font-size: 1rem; line-height: 1.7;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(155, 48, 255, 0.5);
+    }
+    .card-grid { display: grid; gap: 1.5rem; }
+    .card-grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .card-grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card-grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .card-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 1rem;
+    }
+    .icon-orange { background: rgba(255,69,0,0.15); }
+    .icon-purple { background: rgba(106,13,173,0.3); }
+    .card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+    /* ===== STRATEGY SECTION ===== */
+    .strategy-bg { background: var(--bg-card2); }
+
+    /* ===== PHASES ===== */
+    .phases-timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0;
+      position: relative;
+    }
+    .phase-item {
+      padding: 2rem 1.5rem;
+      border-left: 3px solid var(--border);
+      position: relative;
+    }
+    .phase-item:first-child { border-left-color: var(--orange); }
+    .phase-item:nth-child(2) { border-left-color: var(--purple-mid); }
+    .phase-item:nth-child(3) { border-left-color: var(--purple-light); }
+    .phase-item:nth-child(4) { border-left-color: #9B30FF; }
+    .phase-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      position: absolute; left: -8px; top: 2rem;
+    }
+    .phase-item:first-child .phase-dot { background: var(--orange); }
+    .phase-item:nth-child(2) .phase-dot { background: var(--purple-mid); }
+    .phase-item:nth-child(3) .phase-dot { background: var(--purple-light); }
+    .phase-item:nth-child(4) .phase-dot { background: #9B30FF; }
+    .phase-period {
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 0.5rem;
+    }
+    .phase-item:first-child .phase-period { color: var(--orange); }
+    .phase-item:nth-child(2) .phase-period { color: var(--purple-light); }
+    .phase-item:nth-child(3) .phase-period { color: #b06dff; }
+    .phase-item:nth-child(4) .phase-period { color: #9B30FF; }
+    .phase-name { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.75rem; }
+    .phase-desc { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; }
+    .phase-budget {
+      margin-top: 1rem;
+      padding: 0.5rem 0.75rem;
+      background: rgba(255,255,255,0.04);
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .phase-budget strong { color: var(--orange-light); }
+
+    /* ===== INVESTMENT TABLE ===== */
+    .invest-table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    thead tr {
+      background: linear-gradient(90deg, var(--purple-dark), var(--purple-mid));
+    }
+    thead th {
+      padding: 1rem 1.25rem; text-align: left;
+      font-weight: 700; font-size: 0.8rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(255,255,255,0.9);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: rgba(155,48,255,0.06); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 0.9rem 1.25rem; color: var(--text-muted); }
+    tbody td:first-child { color: var(--text-light); font-weight: 600; }
+    .td-highlight { color: var(--orange-light) !important; font-weight: 700 !important; }
+    .tfoot-row { background: rgba(255,69,0,0.08) !important; }
+    .tfoot-row td { color: var(--text-light) !important; font-weight: 700 !important; }
+
+    /* ===== CITIES ===== */
+    .city-tabs {
+      display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem;
+    }
+    .city-tab {
+      padding: 0.5rem 1.25rem;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .city-tab.active, .city-tab:hover {
+      background: var(--gradient);
+      border-color: transparent;
+      color: white;
+    }
+    .city-panel { display: none; }
+    .city-panel.active { display: block; }
+    .stores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .store-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .store-badge {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+    .badge-amigao { background: rgba(255,69,0,0.15); }
+    .badge-muffato { background: rgba(106,13,173,0.2); }
+    .store-info h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .store-info p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+    .store-tag {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.7rem; font-weight: 700;
+      margin-top: 0.35rem;
+    }
+    .tag-amigao { background: rgba(255,69,0,0.15); color: var(--orange-light); }
+    .tag-muffato { background: rgba(106,13,173,0.2); color: var(--purple-light); }
+
+    /* ===== MAP ===== */
+    #map { height: 480px; border-radius: 16px; border: 1px solid var(--border); }
+
+    /* ===== METRICS ===== */
+    .metric-big {
+      font-size: 2.5rem; font-weight: 900;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    .metric-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ===== CHART ===== */
+    .chart-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+    .chart-title { font-size: 1rem; font-weight: 700; margin-bottom: 1.5rem; }
+
+    /* ===== GEOFENCING ===== */
+    .geo-step {
+      display: flex; gap: 1.5rem; align-items: flex-start;
+      padding: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1rem;
+    }
+    .geo-step-num {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--gradient);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; flex-shrink: 0;
+    }
+    .geo-step-content h4 { font-weight: 700; margin-bottom: 0.35rem; }
+    .geo-step-content p { color: var(--text-muted); font-size: 0.9rem; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--bg-card2);
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    footer img { height: 50px; margin-bottom: 1rem; }
+    footer p { color: var(--text-muted); font-size: 0.85rem; }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0;
+    }
+
+    /* ===== HIGHLIGHT BOX ===== */
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(255,69,0,0.1), rgba(106,13,173,0.15));
+      border: 1px solid rgba(255,69,0,0.3);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .highlight-box h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .highlight-box p { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* ===== PILL ===== */
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 50px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .pill-orange { background: rgba(255,69,0,0.15); color: var(--orange-light); border: 1px solid rgba(255,69,0,0.3); }
+    .pill-purple { background: rgba(106,13,173,0.2); color: var(--purple-light); border: 1px solid rgba(155,48,255,0.3); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; }
+      section { padding: 3rem 1rem; }
+      .phases-timeline { grid-template-columns: 1fr; }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.6s ease forwards; }
+    .fade-up-delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .fade-up-delay-2 { animation-delay: 0.2s; opacity: 0; }
+    .fade-up-delay-3 { animation-delay: 0.3s; opacity: 0; }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar-wrap { margin-bottom: 1.25rem; }
+    .progress-label { display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.85rem; }
+    .progress-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 4px; background: var(--gradient); }
+
+    /* ===== ACCORDION ===== */
+    .accordion-item { border-bottom: 1px solid var(--border); }
+    .accordion-header {
+      width: 100%; background: none; border: none; color: var(--text-light);
+      padding: 1.25rem 0; text-align: left; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 1rem; font-weight: 600;
+    }
+    .accordion-header:hover { color: var(--orange-light); }
+    .accordion-arrow { transition: transform 0.3s; font-size: 1.2rem; }
+    .accordion-item.open .accordion-arrow { transform: rotate(180deg); }
+    .accordion-body { display: none; padding-bottom: 1.25rem; color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; }
+    .accordion-item.open .accordion-body { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <img src="logo.png" alt="South Media" class="nav-logo" />
+  <ul class="nav-links">
+    <li><a href="#overview">Visão Geral</a></li>
+    <li><a href="#strategy">Estratégia</a></li>
+    <li><a href="#phases">Fases</a></li>
+    <li><a href="#cities">Cidades</a></li>
+    <li><a href="#investment">Investimento</a></li>
+    <li><a href="#kpis">KPIs</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="overview">
+  <div class="hero-content fade-up">
+    <div class="hero-badge">📍 Proposta Programática · Abril–Agosto 2026</div>
+    <h1>Campanha Selos<br/>Super Muffato</h1>
+    <p class="hero-sub">Estratégia de mídia programática com geofencing de conquista sobre lojas do Amigão e mensuração de Drive to Store nas unidades Muffato.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span>5</span>
+        <span>Cidades</span>
+      </div>
+      <div class="hero-meta-item">
+        <span>26</span>
+        <span>Lojas Amigão</span>
+      </div>
+      <div class="hero-meta-item">
+        <span>R$250k</span>
+        <span>Verba Total</span>
+      </div>
+      <div class="hero-meta-item">
+        <span>R$18</span>
+        <span>CPM</span>
+      </div>
+      <div class="hero-meta-item">
+        <span>~13,9M</span>
+        <span>Impressões</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- OVERVIEW CARDS -->
+<section>
+  <div class="container">
+    <div class="section-label">Contexto da Campanha</div>
+    <h2 class="section-title">Por que esta estratégia?</h2>
+    <p class="section-desc">O Super Muffato lança sua campanha de Selos com forte presença nas cidades onde o Amigão também atua. A South Media propõe uma abordagem de <strong>conquista de audiência</strong> via geofencing nas lojas concorrentes, convertendo o público do Amigão em visitantes do Muffato.</p>
+    <div class="card-grid card-grid-3">
+      <div class="card fade-up fade-up-delay-1">
+        <div class="card-icon icon-orange">🎯</div>
+        <h3>Geofencing de Conquista</h3>
+        <p>Impactamos usuários que visitaram fisicamente as lojas do Amigão com anúncios display do Super Muffato Selos, criando um redirecionamento de intenção de compra.</p>
+      </div>
+      <div class="card fade-up fade-up-delay-2">
+        <div class="card-icon icon-purple">📊</div>
+        <h3>Drive to Store</h3>
+        <p>Mensuramos quantos usuários impactados pelos anúncios visitaram efetivamente as lojas do Super Muffato, calculando o custo por visita e ROI da campanha.</p>
+      </div>
+      <div class="card fade-up fade-up-delay-3">
+        <div class="card-icon icon-orange">🏷️</div>
+        <h3>Campanha de Selos</h3>
+        <p>Promoção de selos colecionáveis gera alto engajamento e recorrência de compra. A campanha programática amplifica o alcance e acelera a adesão ao programa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- STRATEGY -->
+<section class="strategy-bg" id="strategy">
+  <div class="container">
+    <div class="section-label">Estratégia de Dados</div>
+    <h2 class="section-title">Como funciona o Geofencing</h2>
+    <p class="section-desc">Utilizamos dados de localização mobile para criar audiências baseadas em visitas físicas às lojas do Amigão, ativando-as com display programático em tempo real.</p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+      <div>
+        <div class="geo-step">
+          <div class="geo-step-num">1</div>
+          <div class="geo-step-content">
+            <h4>Mapeamento de Pontos</h4>
+            <p>Definição de geocercas com raio de 200–500m ao redor de cada loja do Amigão nas 5 cidades da campanha (26 pontos mapeados).</p>
+          </div>
+        </div>
+        <div class="geo-step">
+          <div class="geo-step-num">2</div>
+          <div class="geo-step-content">
+            <h4>Coleta de Audiência</h4>
+            <p>Identificação de device IDs de usuários que entraram nas geocercas nos últimos 30–90 dias, criando segmentos de audiência qualificada.</p>
+          </div>
+        </div>
+        <div class="geo-step">
+          <div class="geo-step-num">3</div>
+          <div class="geo-step-content">
+            <h4>Ativação Programática</h4>
+            <p>Veiculação de anúncios display (banners e rich media) para esses dispositivos via DSP, com frequência controlada de 3–5 impactos/semana.</p>
+          </div>
+        </div>
+        <div class="geo-step">
+          <div class="geo-step-num">4</div>
+          <div class="geo-step-content">
+            <h4>Mensuração Drive to Store</h4>
+            <p>Pixel de conversão geolocalizado nas lojas do Super Muffato mede visitas físicas de usuários impactados, gerando relatório de atribuição.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="chart-wrap" style="height: 100%;">
+          <div class="chart-title">Distribuição de Lojas Amigão por Cidade</div>
+          <canvas id="cityChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <h3>🔒 Segmentação de Dados 1st & 3rd Party</h3>
+      <p>Além do geofencing, ativamos camadas de dados comportamentais: interesse em supermercados, compradores de varejo alimentar, famílias com filhos e consumidores de promoções — maximizando a precisão da segmentação e reduzindo desperdício de verba.</p>
+    </div>
+
+    <div class="card-grid card-grid-4">
+      <div class="card">
+        <div class="metric-big">200m</div>
+        <div class="metric-label">Raio de Geocerca</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Raio mínimo ao redor de cada loja do Amigão para captura de audiência</p>
+      </div>
+      <div class="card">
+        <div class="metric-big">90d</div>
+        <div class="metric-label">Lookback Window</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Janela de retrolookback para captura de visitantes recentes das lojas</p>
+      </div>
+      <div class="card">
+        <div class="metric-big">3–5x</div>
+        <div class="metric-label">Frequência Semanal</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Número ideal de impactos por usuário por semana para maximizar recall</p>
+      </div>
+      <div class="card">
+        <div class="metric-big">Display</div>
+        <div class="metric-label">Formato Principal</div>
+        <p style="font-size:0.8rem; margin-top:0.5rem;">Banner, interstitial e rich media em apps e sites mobile e desktop</p>
+      </div>
+    </div>
+
+    <!-- HEATMAP SECTION -->
+    <div style="margin-top:4rem; padding-top:3rem; border-top:1px solid var(--border);">
+      <h3 style="font-size:1.3rem; font-weight:800; margin-bottom:1rem;">🔥 Simulação de Fluxo de Usuários: Amigão → Super Muffato</h3>
+      <p style="color:var(--text-muted); margin-bottom:2rem; font-size:0.95rem;">Visualização de calor mostrando a concentração de usuários impactados nas lojas do Amigão (origem) e sua conversão para visitas nas lojas do Super Muffato (destino). Quanto mais quente a cor, maior a densidade de usuários.</p>
+      
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:start;">
+        <div>
+          <canvas id="heatmapCanvas" style="border-radius:12px; border:1px solid var(--border); background:#0a0015;"></canvas>
+          <p style="color:var(--text-muted); font-size:0.8rem; margin-top:1rem; text-align:center;">Mapa de Calor — Densidade de Usuários por Cidade</p>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:1rem;">
+            <h4 style="margin-bottom:0.75rem; font-weight:700;">📊 Legenda de Intensidade</h4>
+            <div style="display:flex; gap:1rem; margin-bottom:1rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div style="width:20px; height:20px; background:#FF0000; border-radius:4px;"></div>
+                <span style="font-size:0.85rem;">Muito Alto (>80%)</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div style="width:20px; height:20px; background:#FF6B00; border-radius:4px;"></div>
+                <span style="font-size:0.85rem;">Alto (60–80%)</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:1rem;">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div style="width:20px; height:20px; background:#FFD700; border-radius:4px;"></div>
+                <span style="font-size:0.85rem;">Médio (40–60%)</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div style="width:20px; height:20px; background:#0099FF; border-radius:4px;"></div>
+                <span style="font-size:0.85rem;">Baixo (<40%)</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h4 style="margin-bottom:0.75rem; font-weight:700;">🎯 Métricas Simuladas</h4>
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-muted); font-size:0.9rem;">Usuários Impactados (Amigão)</span>
+                <span style="font-weight:700; color:var(--orange-light);">~2.5M</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-muted); font-size:0.9rem;">Visitas Convertidas (Muffato)</span>
+                <span style="font-weight:700; color:var(--purple-light);">~125–375k</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border);">
+                <span style="color:var(--text-muted); font-size:0.9rem;">Taxa de Conversão Média</span>
+                <span style="font-weight:700; color:var(--orange);">5–15%</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0;">
+                <span style="color:var(--text-muted); font-size:0.9rem;">Custo por Visita</span>
+                <span style="font-weight:700; color:var(--purple-light);">R$ 0,60–1,80</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PHASES -->
+<section id="phases">
+  <div class="container">
+    <div class="section-label">Planejamento Temporal</div>
+    <h2 class="section-title">Fases da Campanha</h2>
+    <p class="section-desc">A campanha é estruturada em 4 fases estratégicas, do Teaser de geração de curiosidade até a Sustentação de longo prazo durante o verão.</p>
+
+    <div class="phases-timeline">
+      <div class="phase-item">
+        <div class="phase-dot"></div>
+        <div class="phase-period">Fase 1 · Abril (15–30)</div>
+        <div class="phase-name">Teaser</div>
+        <div class="phase-desc">Ativação inicial de audiências com mensagens de antecipação. Foco em geofencing nas lojas do Amigão para construção de segmentos. Frequência baixa para gerar curiosidade sem revelar a mecânica completa dos selos.</div>
+        <div class="phase-budget">Verba: <strong>~R$ 25.000</strong> (15 dias)</div>
+        <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <span class="pill pill-orange">Geofencing Ativo</span>
+          <span class="pill pill-purple">Awareness</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot"></div>
+        <div class="phase-period">Fase 2 · Maio</div>
+        <div class="phase-name">Lançamento</div>
+        <div class="phase-desc">Revelação completa da campanha de Selos. Alta pressão de mídia com frequência máxima. Ativação de todas as audiências geofenciadas + expansão com dados comportamentais. Drive to Store ativo para mensuração de conversões.</div>
+        <div class="phase-budget">Verba: <strong>R$ 50.000</strong></div>
+        <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <span class="pill pill-orange">Alta Frequência</span>
+          <span class="pill pill-purple">Drive to Store</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot"></div>
+        <div class="phase-period">Fase 3 · Junho</div>
+        <div class="phase-name">Sustentação I</div>
+        <div class="phase-desc">Manutenção de presença com frequência moderada. Retargeting de usuários que visitaram as lojas Muffato para reforço da mecânica de selos. Otimização baseada nos dados de Drive to Store do mês anterior.</div>
+        <div class="phase-budget">Verba: <strong>R$ 50.000</strong></div>
+        <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <span class="pill pill-orange">Retargeting</span>
+          <span class="pill pill-purple">Otimização</span>
+        </div>
+      </div>
+      <div class="phase-item">
+        <div class="phase-dot"></div>
+        <div class="phase-period">Fase 4 · Jul–Ago</div>
+        <div class="phase-name">Sustentação II</div>
+        <div class="phase-desc">Sustentação de longo prazo com foco em conversão e fidelização. Lookalike audiences baseadas nos visitantes confirmados do Muffato. Relatório final de atribuição e ROI da campanha completa.</div>
+        <div class="phase-budget">Verba: <strong>R$ 50.000/mês</strong></div>
+        <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <span class="pill pill-orange">Lookalike</span>
+          <span class="pill pill-purple">Fidelização</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CITIES & STORES -->
+<section class="strategy-bg" id="cities">
+  <div class="container">
+    <div class="section-label">Cobertura Geográfica</div>
+    <h2 class="section-title">Lojas por Cidade</h2>
+    <p class="section-desc">Mapeamento completo das lojas do Amigão (alvo de geofencing) e do Super Muffato (pontos de Drive to Store) em cada cidade da campanha.</p>
+
+    <div class="city-tabs">
+      <button class="city-tab active" onclick="showCity('londrina', this)">📍 Londrina</button>
+      <button class="city-tab" onclick="showCity('maringa', this)">📍 Maringá</button>
+      <button class="city-tab" onclick="showCity('toledo', this)">📍 Toledo</button>
+      <button class="city-tab" onclick="showCity('umuarama', this)">📍 Umuarama</button>
+      <button class="city-tab" onclick="showCity('foz', this)">📍 Foz do Iguaçu</button>
+    </div>
+
+    <!-- LONDRINA -->
+    <div class="city-panel active" id="panel-londrina">
+      <div class="highlight-box" style="margin-bottom:1.5rem;">
+        <h3>Londrina · 3 lojas Amigão · 11 lojas Muffato</h3>
+        <p>Maior praça da campanha. Alta concentração de lojas Muffato cria forte potencial de Drive to Store. Geofencing nas 3 unidades Amigão gera audiência qualificada de compradores de supermercado.</p>
+      </div>
+      <div style="margin-bottom:1rem; font-weight:700; color:var(--orange-light);">🎯 Lojas Amigão — Alvo de Geofencing</div>
+      <div class="stores-grid" style="margin-bottom:2rem;">
+        <div class="store-card">
+          <div class="store-badge badge-amigao">🎯</div>
+          <div class="store-info">
+            <h4>Amigão – Londrina Av. Maringá</h4>
+            <p>Av. Maringá, 830 - Jardim Andrade, Londrina - PR, 86060-000</p>
+            <span class="store-tag tag-amigao">Geofencing</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-amigao">🎯</div>
+          <div class="store-info">
+            <h4>Amigão – Shopping Com-Tour</h4>
+            <p>Av. Tiradentes, 1241 - Jardim Shangri-Lá A, Londrina - PR, 86070-545</p>
+            <span class="store-tag tag-amigao">Geofencing</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-amigao">🎯</div>
+          <div class="store-info">
+            <h4>Amigão – Londrina Zona Norte</h4>
+            <p>Av. da Liberdade, 55 - Carnascialli, Londrina - PR, 86077-080</p>
+            <span class="store-tag tag-amigao">Geofencing</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:1rem; font-weight:700; color:var(--purple-light);">🏪 Lojas Super Muffato — Drive to Store</div>
+      <div class="stores-grid">
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Quintino</h4>
+            <p>Rua Quintino Bocaiuva, 1045 - Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Brasil</h4>
+            <p>Rua Brasil, 533 - Centro, Londrina - PR, 86010-200</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato JK</h4>
+            <p>Av. Juscelino Kubitschek, 2606 - Vila Ipiranga, Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Gourmet Aurora</h4>
+            <p>Rua Ayrton Senna da Silva, 400 - Gleba Palhano, Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Duque</h4>
+            <p>Av. Duque de Caxias, 1200 - Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Madre</h4>
+            <p>Av. Madre Leônia Milito, 1175 - Jardim Bela Suíça, Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Aeroporto</h4>
+            <p>Av. Robert Koch, 20 - Bairro Operária, Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Saul</h4>
+            <p>Av. Saul Elkind, 2177 - Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Alphaville</h4>
+            <p>Rua Maria Alves Bergamo, 800 - Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Região Sul</h4>
+            <p>Av. Presidente Eurico Gaspar Dutra, 55 - Parque Industrial, Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+        <div class="store-card">
+          <div class="store-badge badge-muffato">🏪</div>
+          <div class="store-info">
+            <h4>Super Muffato Américo Garla</h4>
+            <p>Av. Américo Deolindo Garla, 224 - Londrina - PR</p>
+            <span class="store-tag tag-muffato">Drive to Store</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARINGÁ -->
+    <div class="city-panel" id="panel-maringa">
+      <div class="highlight-box" style="margin-bottom:1.5rem;">
+        <h3>Maringá · 15 lojas Amigão · 4 lojas Muffato</h3>
+        <p>Praça com maior presença do Amigão na campanha — 15 unidades mapeadas. Oportunidade de geofencing massivo com alta cobertura da cidade. O Muffato tem 4 lojas estratégicas para Drive to Store.</p>
+      </div>
+      <div style="margin-bottom:1rem; font-weight:700; color:var(--orange-light);">🎯 Lojas Amigão — Alvo de Geofencing</div>
+      <div class="stores-grid" style="margin-bottom:2rem;">
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Maringá Alvorada</h4><p>Jardim Lagoa Dourada, Maringá - PR, 87053-266</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Av. Bento Munhoz</h4><p>Av. Pedro Taques, 294 - Zona 03, Maringá - PR</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Av. Brasil Centro</h4><p>Av. Brasil, 4724 - Zona 04, Maringá - PR, 87014-070</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Av. Cerro Azul</h4><p>Av. Cerro Azul, 979 - Cerro Azul, Maringá - PR, 87010-000</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Av. Mandacaru</h4><p>Av. Mandacaru, 2824 - Parque das Laranjeiras, Maringá - PR</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Av. Morangueira</h4><p>Av. Morangueira, 1505 - Zona 7, Maringá - PR, 87025-000</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Av. Nildo Ribeiro</h4><p>Av. Arq. Nildo Ribeiro da Rocha, 343 - Jd. Ipanema, Maringá - PR</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Av. Palmeiras</h4><p>Av. das Palmeiras, 356 - Centro, Maringá - PR, 87083-350</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Av. Tamandaré</h4><p>Av. Tamandaré, 903 - Zona 01, Maringá - PR, 87013-210</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Av. Tuiuti</h4><p>Av. Tuiuti, 1672 - Vila Morangueira, Maringá - PR, 87043-720</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Guiapó</h4><p>Av. Guaiapo, 1881 - Bom Jardim, Maringá - PR, 87047-731</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Ney Braga</h4><p>Av. Alziro Zarur, 1575 - Conj. Res. Ney Braga, Maringá - PR</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Rocha Pombo</h4><p>Av. Brasil, 2821 - Zona 08, Maringá - PR, 87030-040</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Shopping Mandacaru</h4><p>Av. Mandacaru, 277 - Jardim Maravilha, Maringá - PR, 87080-000</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Maringá Velho</h4><p>Av. Brasil, 7225 - Zona 05, Maringá - PR, 87015-151</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+      </div>
+      <div style="margin-bottom:1rem; font-weight:700; color:var(--purple-light);">🏪 Lojas Super Muffato — Drive to Store</div>
+      <div class="stores-grid">
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato Gourmet Av. São Paulo</h4><p>Av. São Paulo, 1197 - Maringá - PR</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato João Paulino</h4><p>Av. João Paulino Vieira Filho, 190 - Centro, Maringá - PR, 87020-015</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato Cerro Azul</h4><p>Av. Cerro Azul, 2075 - Maringá - PR</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato Catuaí</h4><p>Av. Colombo, 9161 - Maringá - PR</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+      </div>
+    </div>
+
+    <!-- TOLEDO -->
+    <div class="city-panel" id="panel-toledo">
+      <div class="highlight-box" style="margin-bottom:1.5rem;">
+        <h3>Toledo · 1 loja Amigão · 2 lojas Muffato</h3>
+        <p>Praça compacta com disputa direta entre as duas redes. O Amigão está posicionado no Centro (Av. Maripá, 5267) enquanto o Muffato tem duas unidades na mesma avenida, criando sobreposição geográfica ideal para geofencing.</p>
+      </div>
+      <div style="margin-bottom:1rem; font-weight:700; color:var(--orange-light);">🎯 Lojas Amigão — Alvo de Geofencing</div>
+      <div class="stores-grid" style="margin-bottom:2rem;">
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Toledo</h4><p>Av. Maripá, 5267 - Centro, Toledo - PR, 85901-270</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+      </div>
+      <div style="margin-bottom:1rem; font-weight:700; color:var(--purple-light);">🏪 Lojas Super Muffato — Drive to Store</div>
+      <div class="stores-grid">
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato Parigot</h4><p>Av. Parigot de Souza, 1130 - Toledo - PR, 85906-070</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato Maripá</h4><p>Av. Maripá, 3792 - Toledo - PR, 85909-220</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+      </div>
+    </div>
+
+    <!-- UMUARAMA -->
+    <div class="city-panel" id="panel-umuarama">
+      <div class="highlight-box" style="margin-bottom:1.5rem;">
+        <h3>Umuarama · 2 lojas Amigão · Sem Muffato</h3>
+        <p>Umuarama é uma praça onde o Amigão tem presença forte mas o Super Muffato ainda não opera com loja física. A estratégia aqui é de <strong>branding e awareness</strong> da campanha de Selos, direcionando o consumidor para lojas nas cidades vizinhas ou para o canal online.</p>
+      </div>
+      <div style="margin-bottom:1rem; font-weight:700; color:var(--orange-light);">🎯 Lojas Amigão — Alvo de Geofencing</div>
+      <div class="stores-grid" style="margin-bottom:2rem;">
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Umuarama Av. Manaus</h4><p>Av. Manaus, 2595 - Zona I, Umuarama - PR, 87501-060</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Umuarama Av. Paraná</h4><p>Av. Paraná, 5885 - Zona III, Umuarama - PR, 87502-000</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+      </div>
+      <div class="card" style="background:rgba(255,165,0,0.08); border-color:rgba(255,165,0,0.3);">
+        <h4 style="color:var(--orange-light); margin-bottom:0.5rem;">⚠️ Recomendação Estratégica</h4>
+        <p style="color:var(--text-muted); font-size:0.9rem;">Para Umuarama, recomendamos focar a verba em awareness da marca e da campanha de Selos, com CTA direcionado ao e-commerce do Super Muffato ou à loja mais próxima (Cianorte/Maringá). Avaliar abertura de Drive to Store quando houver unidade física na cidade.</p>
+      </div>
+    </div>
+
+    <!-- FOZ DO IGUAÇU -->
+    <div class="city-panel" id="panel-foz">
+      <div class="highlight-box" style="margin-bottom:1.5rem;">
+        <h3>Foz do Iguaçu · 1 loja Amigão · 5 lojas Muffato</h3>
+        <p>Praça com forte presença do Super Muffato (5 lojas) e apenas 1 loja do Amigão (Porto Meira). Excelente relação para Drive to Store — cada usuário impactado tem alta probabilidade de estar próximo a uma loja Muffato.</p>
+      </div>
+      <div style="margin-bottom:1rem; font-weight:700; color:var(--orange-light);">🎯 Lojas Amigão — Alvo de Geofencing</div>
+      <div class="stores-grid" style="margin-bottom:2rem;">
+        <div class="store-card"><div class="store-badge badge-amigao">🎯</div><div class="store-info"><h4>Amigão – Foz do Iguaçu</h4><p>Rua Água Marinha, 1259 - Porto Meira, Foz do Iguaçu - PR</p><span class="store-tag tag-amigao">Geofencing</span></div></div>
+      </div>
+      <div style="margin-bottom:1rem; font-weight:700; color:var(--purple-light);">🏪 Lojas Super Muffato — Drive to Store</div>
+      <div class="stores-grid">
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato Boicy</h4><p>Rua 24 de Março, 386 - Foz do Iguaçu - PR</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato Portinari</h4><p>Av. Juscelino Kubitscheck, 1565 - Foz do Iguaçu - PR, 85864-000</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato Gourmet Cataratas</h4><p>Av. Costa e Silva, 185 - Foz do Iguaçu - PR</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato República Argentina</h4><p>Av. República Argentina, 5200 - Foz do Iguaçu - PR</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+        <div class="store-card"><div class="store-badge badge-muffato">🏪</div><div class="store-info"><h4>Super Muffato Vila A</h4><p>Av. Silvio Américo Sasdelli, 3004 - Foz do Iguaçu - PR</p><span class="store-tag tag-muffato">Drive to Store</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- INVESTMENT -->
+<section id="investment">
+  <div class="container">
+    <div class="section-label">Planejamento Financeiro</div>
+    <h2 class="section-title">Investimento e Projeções</h2>
+    <p class="section-desc">Com CPM de R$ 18,00 e verba mensal de R$ 50.000, a campanha gera aproximadamente 2,78 milhões de impressões por mês — totalizando ~13,9 milhões no período completo.</p>
+
+    <div class="card-grid card-grid-4" style="margin-bottom:3rem;">
+      <div class="card" style="text-align:center;">
+        <div class="metric-big">R$18</div>
+        <div class="metric-label">CPM</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="metric-big">R$50k</div>
+        <div class="metric-label">Verba/Mês</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="metric-big">2,78M</div>
+        <div class="metric-label">Impressões/Mês</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="metric-big">R$250k</div>
+        <div class="metric-label">Verba Total</div>
+      </div>
+    </div>
+
+    <div class="invest-table-wrap" style="margin-bottom:3rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>Fase</th>
+            <th>Período</th>
+            <th>Verba</th>
+            <th>Impressões Estimadas</th>
+            <th>CPM</th>
+            <th>Objetivo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Teaser</td>
+            <td>15–30 Abril (15 dias)</td>
+            <td class="td-highlight">R$ 25.000</td>
+            <td>1.388.889</td>
+            <td>R$ 18,00</td>
+            <td>Awareness / Geofencing</td>
+          </tr>
+          <tr>
+            <td>Lançamento</td>
+            <td>Maio (31 dias)</td>
+            <td class="td-highlight">R$ 50.000</td>
+            <td>2.777.778</td>
+            <td>R$ 18,00</td>
+            <td>Conversão / Drive to Store</td>
+          </tr>
+          <tr>
+            <td>Sustentação I</td>
+            <td>Junho (30 dias)</td>
+            <td class="td-highlight">R$ 50.000</td>
+            <td>2.777.778</td>
+            <td>R$ 18,00</td>
+            <td>Retargeting / Fidelização</td>
+          </tr>
+          <tr>
+            <td>Sustentação II</td>
+            <td>Julho (31 dias)</td>
+            <td class="td-highlight">R$ 50.000</td>
+            <td>2.777.778</td>
+            <td>R$ 18,00</td>
+            <td>Lookalike / Expansão</td>
+          </tr>
+          <tr>
+            <td>Sustentação III</td>
+            <td>Agosto (31 dias)</td>
+            <td class="td-highlight">R$ 50.000</td>
+            <td>2.777.778</td>
+            <td>R$ 18,00</td>
+            <td>Sustentação / ROI Final</td>
+          </tr>
+          <tr class="tfoot-row">
+            <td colspan="2">TOTAL CAMPANHA</td>
+            <td>R$ 225.000</td>
+            <td>12.500.001</td>
+            <td>R$ 18,00</td>
+            <td>Abr–Ago 2026</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem;">
+      <div class="chart-wrap">
+        <div class="chart-title">Distribuição de Verba por Fase</div>
+        <canvas id="budgetChart"></canvas>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">Impressões Acumuladas por Mês</div>
+        <canvas id="impressionsChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- KPIs -->
+<section class="strategy-bg" id="kpis">
+  <div class="container">
+    <div class="section-label">Mensuração e Resultados</div>
+    <h2 class="section-title">KPIs e Métricas</h2>
+    <p class="section-desc">A campanha é monitorada por indicadores de performance em três dimensões: entrega de mídia, engajamento e conversão física via Drive to Store.</p>
+
+    <div class="card-grid card-grid-3" style="margin-bottom:3rem;">
+      <div class="card">
+        <div class="card-icon icon-orange">📡</div>
+        <h3>Entrega de Mídia</h3>
+        <div class="progress-bar-wrap" style="margin-top:1rem;">
+          <div class="progress-label"><span>Impressões Entregues</span><span>~12,5M</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-label"><span>CTR Estimado</span><span>0,08–0,15%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:60%"></div></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-label"><span>Viewability</span><span>>70%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:70%"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-purple">🗺️</div>
+        <h3>Drive to Store</h3>
+        <div class="progress-bar-wrap" style="margin-top:1rem;">
+          <div class="progress-label"><span>Visit Rate Esperado</span><span>1–3%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:50%"></div></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-label"><span>Visitas Estimadas</span><span>~125–375k</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:75%"></div></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-label"><span>Custo por Visita</span><span>R$ 0,60–1,80</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:80%"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-orange">🏆</div>
+        <h3>Conquista de Audiência</h3>
+        <div class="progress-bar-wrap" style="margin-top:1rem;">
+          <div class="progress-label"><span>Lojas Amigão Mapeadas</span><span>26</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-label"><span>Cidades Cobertas</span><span>5</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-label"><span>Lojas Muffato (D2S)</span><span>23</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <h3>📋 Relatório de Drive to Store</h3>
+      <p>A mensuração de Drive to Store será realizada via pixel de geolocalização instalado nas lojas do Super Muffato. O relatório mensal incluirá: número de visitas atribuídas, custo por visita, taxa de conversão por cidade, comparativo de visitas entre usuários impactados vs. grupo de controle, e análise de incrementalidade.</p>
+    </div>
+
+    <!-- FAQ / ACCORDION -->
+    <div style="margin-top:3rem;">
+      <h3 style="margin-bottom:1.5rem; font-size:1.3rem;">Perguntas Frequentes</h3>
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          Como funciona o geofencing nas lojas do Amigão?
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          Criamos geocercas virtuais (polígonos ou raios) ao redor de cada loja do Amigão. Quando um usuário entra nessa área com o celular, seu device ID é registrado. Esse usuário passa a fazer parte de um segmento de audiência que será impactado pelos anúncios do Super Muffato Selos por até 90 dias após a visita.
+        </div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          O que é Drive to Store e como é mensurado?
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          Drive to Store é a métrica que mede quantos usuários impactados pelos anúncios visitaram fisicamente uma loja do Super Muffato. A mensuração é feita por um pixel de geolocalização: quando o device ID de um usuário que recebeu o anúncio é detectado dentro de uma geocerca de loja Muffato, a visita é contabilizada como conversão atribuída à campanha.
+        </div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          Qual o raio de geofencing recomendado por loja?
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          Recomendamos raio de 200m a 500m para lojas em áreas urbanas densas, e até 800m para lojas em regiões mais esparsas. O raio é calibrado para capturar visitantes reais da loja sem incluir usuários que apenas passaram pela rua. Para shoppings, usamos o polígono do imóvel.
+        </div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          Quais formatos de display serão utilizados?
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          Utilizaremos os formatos IAB padrão: 300x250 (retângulo médio), 320x50 (banner mobile), 728x90 (leaderboard), 160x600 (skyscraper) e 300x600 (meia página). Para fases de lançamento e sustentação, recomendamos rich media interativo com mecânica de selos para aumentar o engajamento.
+        </div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          Como será a distribuição de verba entre as cidades?
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          A distribuição será proporcional ao número de lojas Amigão mapeadas e ao potencial de audiência de cada cidade. Maringá (15 lojas Amigão) receberá maior alocação (~40%), seguida de Londrina (~30%), Foz do Iguaçu (~15%), Toledo (~8%) e Umuarama (~7%). Essa distribuição pode ser ajustada com base nos dados de performance ao longo da campanha.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <img src="logo.png" alt="South Media" />
+  <p style="font-size:1rem; font-weight:700; margin-bottom:0.5rem;">South Media — Trading Desk</p>
+  <p>Proposta elaborada em Abril de 2026 · Campanha Super Muffato Selos · Programática Display</p>
+  <p style="margin-top:0.5rem;">Cidades: Londrina · Maringá · Toledo · Umuarama · Foz do Iguaçu</p>
+</footer>
+
+<script>
+  // ===== CITY TABS =====
+  function showCity(city, btn) {
+    document.querySelectorAll('.city-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.city-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + city).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ===== ACCORDION =====
+  function toggleAccordion(btn) {
+    const item = btn.parentElement;
+    item.classList.toggle('open');
+  }
+
+  // ===== CHART: CITY DISTRIBUTION =====
+  const cityCtx = document.getElementById('cityChart').getContext('2d');
+  new Chart(cityCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Maringá (15)', 'Londrina (3)', 'Toledo (1)', 'Umuarama (2)', 'Foz do Iguaçu (1)'],
+      datasets: [{
+        data: [15, 3, 1, 2, 1],
+        backgroundColor: [
+          'rgba(106,13,173,0.8)',
+          'rgba(255,69,0,0.8)',
+          'rgba(155,48,255,0.7)',
+          'rgba(255,107,53,0.7)',
+          'rgba(75,0,130,0.8)'
+        ],
+        borderColor: 'rgba(13,0,24,0.5)',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#b89fd4', font: { size: 11 }, padding: 12 }
+        }
+      }
+    }
+  });
+
+  // ===== CHART: BUDGET =====
+  const budgetCtx = document.getElementById('budgetChart').getContext('2d');
+  new Chart(budgetCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Teaser\n(Abr)', 'Lançamento\n(Mai)', 'Sustentação I\n(Jun)', 'Sustentação II\n(Jul)', 'Sustentação III\n(Ago)'],
+      datasets: [{
+        label: 'Verba (R$)',
+        data: [25000, 50000, 50000, 50000, 50000],
+        backgroundColor: [
+          'rgba(255,69,0,0.7)',
+          'rgba(106,13,173,0.8)',
+          'rgba(155,48,255,0.7)',
+          'rgba(155,48,255,0.6)',
+          'rgba(155,48,255,0.5)'
+        ],
+        borderRadius: 8,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#b89fd4', font: { size: 10 } },
+          grid: { color: 'rgba(155,48,255,0.1)' }
+        },
+        y: {
+          ticks: {
+            color: '#b89fd4', font: { size: 10 },
+            callback: v => 'R$' + (v/1000) + 'k'
+          },
+          grid: { color: 'rgba(155,48,255,0.1)' }
+        }
+      }
+    }
+  });
+
+  // ===== CHART: IMPRESSIONS =====
+  const impCtx = document.getElementById('impressionsChart').getContext('2d');
+  new Chart(impCtx, {
+    type: 'line',
+    data: {
+      labels: ['Abr (15d)', 'Mai', 'Jun', 'Jul', 'Ago'],
+      datasets: [{
+        label: 'Impressões Acumuladas',
+        data: [1388889, 4166667, 6944445, 9722223, 12500001],
+        borderColor: 'rgba(255,69,0,0.9)',
+        backgroundColor: 'rgba(255,69,0,0.1)',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: 'rgba(255,69,0,1)',
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { labels: { color: '#b89fd4', font: { size: 11 } } }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#b89fd4', font: { size: 10 } },
+          grid: { color: 'rgba(155,48,255,0.1)' }
+        },
+        y: {
+          ticks: {
+            color: '#b89fd4', font: { size: 10 },
+            callback: v => (v/1000000).toFixed(1) + 'M'
+          },
+          grid: { color: 'rgba(155,48,255,0.1)' }
+        }
+      }
+    }
+  });
+
+  // ===== HEATMAP: USUARIO FLOW VISUALIZATION =====
+  const heatmapCanvas = document.getElementById('heatmapCanvas');
+  const ctx = heatmapCanvas.getContext('2d');
+  
+  // Dados simulados de densidade por cidade (Amigão -> Muffato)
+  const cities = [
+    { name: 'Maringá', x: 150, y: 120, intensity: 0.95, users: 850000 },
+    { name: 'Londrina', x: 350, y: 100, intensity: 0.85, users: 650000 },
+    { name: 'Foz do Iguaçu', x: 550, y: 280, intensity: 0.72, users: 420000 },
+    { name: 'Toledo', x: 250, y: 320, intensity: 0.45, users: 180000 },
+    { name: 'Umuarama', x: 450, y: 200, intensity: 0.35, users: 140000 }
+  ];
+
+  // Função para obter cor baseada em intensidade
+  function getHeatColor(intensity) {
+    if (intensity > 0.8) return 'rgba(255, 0, 0, 0.8)';      // Vermelho - Muito Alto
+    if (intensity > 0.6) return 'rgba(255, 107, 0, 0.75)';   // Laranja - Alto
+    if (intensity > 0.4) return 'rgba(255, 215, 0, 0.7)';    // Amarelo - Médio
+    return 'rgba(0, 153, 255, 0.65)';                        // Azul - Baixo
+  }
+
+  // Limpar canvas
+  const width = heatmapCanvas.width = 700;
+  const height = heatmapCanvas.height = 400;
+  ctx.fillStyle = 'rgba(10, 0, 21, 1)';
+  ctx.fillRect(0, 0, width, height);
+
+  // Desenhar grid de fundo
+  ctx.strokeStyle = 'rgba(155, 48, 255, 0.1)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < width; i += 50) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, height);
+    ctx.stroke();
+  }
+  for (let i = 0; i < height; i += 50) {
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(width, i);
+    ctx.stroke();
+  }
+
+  // Desenhar halos de calor (gradient circles)
+  cities.forEach(city => {
+    const radius = 60 + (city.intensity * 40);
+    
+    // Criar gradiente radial
+    const gradient = ctx.createRadialGradient(city.x, city.y, 0, city.x, city.y, radius);
+    const color = getHeatColor(city.intensity);
+    
+    if (city.intensity > 0.8) {
+      gradient.addColorStop(0, 'rgba(255, 0, 0, 0.9)');
+      gradient.addColorStop(0.5, 'rgba(255, 69, 0, 0.5)');
+      gradient.addColorStop(1, 'rgba(255, 69, 0, 0)');
+    } else if (city.intensity > 0.6) {
+      gradient.addColorStop(0, 'rgba(255, 107, 0, 0.8)');
+      gradient.addColorStop(0.6, 'rgba(255, 165, 0, 0.3)');
+      gradient.addColorStop(1, 'rgba(255, 165, 0, 0)');
+    } else if (city.intensity > 0.4) {
+      gradient.addColorStop(0, 'rgba(255, 215, 0, 0.7)');
+      gradient.addColorStop(0.6, 'rgba(255, 215, 0, 0.2)');
+      gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+    } else {
+      gradient.addColorStop(0, 'rgba(0, 153, 255, 0.6)');
+      gradient.addColorStop(0.6, 'rgba(0, 153, 255, 0.15)');
+      gradient.addColorStop(1, 'rgba(0, 153, 255, 0)');
+    }
+    
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(city.x, city.y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Desenhar pontos centrais (cidades)
+  cities.forEach(city => {
+    // Círculo interno
+    ctx.fillStyle = getHeatColor(city.intensity);
+    ctx.beginPath();
+    ctx.arc(city.x, city.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Borda
+    ctx.strokeStyle = 'rgba(240, 230, 255, 0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Texto da cidade
+    ctx.fillStyle = 'rgba(240, 230, 255, 0.9)';
+    ctx.font = 'bold 11px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(city.name, city.x, city.y + 22);
+    
+    // Percentual de intensidade
+    ctx.fillStyle = 'rgba(240, 230, 255, 0.7)';
+    ctx.font = '10px Segoe UI';
+    ctx.fillText((city.intensity * 100).toFixed(0) + '%', city.x, city.y + 35);
+  });
+
+  // Desenhar setas de fluxo (Amigão -> Muffato)
+  ctx.strokeStyle = 'rgba(155, 48, 255, 0.4)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 5]);
+  
+  cities.forEach(city => {
+    // Simular fluxo de usuários com setas
+    const offsetX = Math.cos(Math.random() * Math.PI * 2) * 80;
+    const offsetY = Math.sin(Math.random() * Math.PI * 2) * 80;
+    
+    ctx.beginPath();
+    ctx.moveTo(city.x, city.y);
+    ctx.lineTo(city.x + offsetX, city.y + offsetY);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Legenda
+  ctx.fillStyle = 'rgba(240, 230, 255, 0.6)';
+  ctx.font = '10px Segoe UI';
+  ctx.textAlign = 'left';
+  ctx.fillText('🔥 Simulação de Densidade de Usuários', 10, height - 10);
+</script>
+
+</body>
+</html>
